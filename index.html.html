@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plano de Treinos — 30 km</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --bg-card: #181c25;
+    --bg-hover: #1e2333;
+    --bg-metric: #1a1f2e;
+    --text-primary: #f0f2f7;
+    --text-secondary: #8b93a8;
+    --text-muted: #555e74;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.14);
+    --green: #1fa876;
+    --green-dim: #0d3d2a;
+    --green-text: #3ecf98;
+    --blue: #3a8ddd;
+    --blue-dim: #0d2540;
+    --blue-text: #6ab0f0;
+    --orange: #d85a30;
+    --orange-dim: #3d1a0c;
+    --orange-text: #f0875a;
+    --gray-dim: #1e2333;
+    --gray-text: #8b93a8;
+    --amber: #c98a20;
+    --amber-dim: #2e1f06;
+    --amber-text: #e8aa50;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Layout */
+  .shell {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* Header */
+  .hero {
+    margin-bottom: 2rem;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green-text);
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .hero-title span {
+    color: var(--green-text);
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  /* Global stats */
+  .global-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 2rem;
+  }
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  .stat-value small {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-left: 2px;
+  }
+
+  /* Global progress */
+  .global-progress {
+    margin-bottom: 2rem;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    height: 6px;
+    background: var(--bg-card);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green) 0%, var(--green-text) 100%);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* Week tabs */
+  .tabs-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .tab {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-hover); }
+  .tab.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .tab .dot-indicator {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; opacity: 0.7;
+  }
+  .tab-done { background: var(--green-dim); border-color: var(--green); color: var(--green-text); }
+  .tab-done.active { background: var(--green); color: #fff; }
+
+  /* Week card */
+  .week-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .week-header {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .week-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+  .week-dates { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-base { background: var(--green-dim); color: var(--green-text); }
+  .badge-pico { background: var(--orange-dim); color: var(--orange-text); }
+  .badge-rest { background: var(--gray-dim); color: var(--gray-text); }
+
+  /* Metrics row */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .metric {
+    background: var(--bg-metric);
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+  .metric-value { font-size: 20px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+  .metric-value small { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+  .metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* Sessions */
+  .sessions { padding: 8px 0; }
+  .session {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 1.25rem;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    user-select: none;
+  }
+  .session:last-child { border-bottom: none; }
+  .session:hover { background: var(--bg-hover); }
+  .session.is-done { opacity: 0.5; }
+  .session.is-done .sess-name { text-decoration: line-through; text-decoration-color: var(--text-muted); }
+
+  .sess-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-easy { background: var(--green); }
+  .dot-quality { background: var(--blue); }
+  .dot-long { background: var(--orange); }
+
+  .sess-day {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    min-width: 70px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .sess-info { flex: 1; min-width: 0; }
+  .sess-name { font-size: 14px; color: var(--text-primary); }
+  .sess-detail { font-size: 12px; color: var(--text-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sess-km {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .sess-check {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-hover);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    color: transparent;
+    font-size: 12px;
+  }
+  .session:hover .sess-check { border-color: var(--green); }
+  .sess-check.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  /* Note */
+  .note {
+    margin: 0;
+    padding: 12px 1.25rem;
+    background: var(--amber-dim);
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--amber-text);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .note-icon { flex-shrink: 0; margin-top: 1px; font-size: 15px; }
+
+  /* Week progress bar */
+  .week-progress {
+    padding: 14px 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .week-progress .progress-head { margin-bottom: 6px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 99px;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 99;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Mobile tweaks */
+  @media (max-width: 480px) {
+    .shell { padding: 1.25rem 1rem 3rem; }
+    .global-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-box { padding: 10px 12px; }
+    .stat-value { font-size: 18px; }
+    .metrics-row { grid-template-columns: repeat(3, 1fr); }
+    .metric { padding: 12px; }
+    .sess-detail { display: none; }
+    .sess-day { min-width: 56px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <div class="hero">
+    <div class="hero-eyebrow">▶ Micro-ciclos de progressão</div>
+    <h1 class="hero-title">Rumo aos <span>30 km</span></h1>
+    <p class="hero-sub">08 jun – 19 jul &nbsp;·&nbsp; 6 semanas &nbsp;·&nbsp; 296 km</p>
+  </div>
+
+  <div class="global-stats">
+    <div class="stat-box">
+      <div class="stat-label">Km feitos</div>
+      <div class="stat-value" id="g-km">0<small>km</small></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Treinos</div>
+      <div class="stat-value" id="g-done">0<small>/24</small></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Progresso</div>
+      <div class="stat-value" id="g-pct">0<small>%</small></div>
+    </div>
+  </div>
+
+  <div class="global-progress">
+    <div class="progress-head">
+      <span>Progresso geral</span>
+      <span id="g-prog-label">0 / 296 km</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="g-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="tabs-label">Semanas</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="week-view"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WEEKS = [
+  {
+    n:1, label:"S1", dates:"08–14 jun", title:"Consolidação", total:44, longKm:18, longPct:40, type:"base",
+    note: null,
+    sessions:[
+      {day:"Segunda", name:"Corrida leve", detail:"Ritmo confortável, sem esforço", km:8, type:"easy"},
+      {day:"Quarta", name:"Fartlek", detail:"5× 1 km firme / 1 km leve", km:10, type:"quality"},
+      {day:"Sexta", name:"Leve + strides", detail:"5 strides de 100 m no final", km:8, type:"easy"},
+      {day:"Domingo", name:"Longo", detail:"Ritmo controlado", km:18, type:"long"},
+    ]
+  },
+  {
+    n:2, label:"S2", dates:"15–21 jun", title:"Adaptação de base", total:50, longKm:20, longPct:40, type:"base",
+    note: null,
+    sessions:[
+      {day:"Segunda", name:"Corrida leve", detail:"Ritmo confortável", km:9, type:"easy"},
+      {day:"Quarta", name:"Ritmo de maratona", detail:"2 km leve + 7 km ritmo maratona + 2 km leve", km:11, type:"quality"},
+      {day:"Sexta", name:"Leve + strides", detail:"5 strides de 100 m no final", km:10, type:"easy"},
+      {day:"Domingo", name:"Longo", detail:"Ritmo controlado", km:20, type:"long"},
+    ]
+  },
+  {
+    n:3, label:"S3", dates:"22–28 jun", title:"Pico de volume", total:56, longKm:24, longPct:42, type:"pico",
+    note:"Teste a estratégia de hidratação e gel a cada 40 min no longo de domingo.",
+    sessions:[
+      {day:"Segunda", name:"Corrida leve", detail:"Ritmo confortável", km:10, type:"easy"},
+      {day:"Quarta", name:"Fartlek longo", detail:"Variações de ritmo sustentadas", km:12, type:"quality"},
+      {day:"Sexta", name:"Leve + strides", detail:"5 strides de 100 m no final", km:10, type:"easy"},
+      {day:"Domingo", name:"Longo 24 km", detail:"Hidratação + gel a cada 40 min", km:24, type:"long"},
+    ]
+  },
+  {
+    n:4, label:"S4", dates:"29 jun–05 jul", title:"Descarga regenerativa", total:38, longKm:16, longPct:42, type:"rest",
+    note:"Semana de supercompensação. Vá devagar — o corpo está adaptando o impacto acumulado.",
+    sessions:[
+      {day:"Segunda", name:"Regenerativo", detail:"Muito lento, sem esforço algum", km:7, type:"easy"},
+      {day:"Quarta", name:"Rodagem leve", detail:"Plana e tranquila", km:8, type:"easy"},
+      {day:"Sexta", name:"Corrida leve", detail:"Sem pressão, só mover as pernas", km:7, type:"easy"},
+      {day:"Domingo", name:"Longo controlado", detail:"Bem dentro do ritmo leve", km:16, type:"long"},
+    ]
+  },
+  {
+    n:5, label:"S5", dates:"06–12 jul", title:"Ajuste fino pré-meta", total:54, longKm:22, longPct:40, type:"base",
+    note: null,
+    sessions:[
+      {day:"Segunda", name:"Corrida leve", detail:"Ritmo confortável", km:10, type:"easy"},
+      {day:"Quarta", name:"Ritmo de prova", detail:"Simular o ritmo alvo dos 30 km", km:12, type:"quality"},
+      {day:"Sexta", name:"Leve + strides", detail:"5 strides de 100 m no final", km:10, type:"easy"},
+      {day:"Domingo", name:"Longo", detail:"Ritmo controlado", km:22, type:"long"},
+    ]
+  },
+  {
+    n:6, label:"S6", dates:"13–19 jul", title:"Semana dos 30 km", total:54, longKm:30, longPct:55, type:"pico",
+    note:"Sexta regenerativa para poupar glicogênio. O domingo é o grande desafio — 30 km.",
+    sessions:[
+      {day:"Segunda", name:"Corrida leve", detail:"Ritmo confortável", km:8, type:"easy"},
+      {day:"Quarta", name:"Rodagem + ritmo", detail:"3 km finais no ritmo pretendido dos 30 km", km:10, type:"quality"},
+      {day:"Sexta", name:"Regenerativo + strides", detail:"4 strides para soltar as pernas", km:6, type:"easy"},
+      {day:"Domingo", name:"O Desafio — 30 km", detail:"Pico máximo do plano. Você chegou até aqui.", km:30, type:"long"},
+    ]
+  },
+];
+
+const TOTAL_KM = WEEKS.reduce((a,w)=>a+w.total,0);
+const STORAGE_KEY = "treinos_v2";
+
+let done = {};
+try { done = JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"); } catch(e) {}
+
+function sid(w,s){ return `w${w.n}_${s.day}`; }
+function save(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(done)); }catch(e){} }
+
+let activeWeek = 1;
+
+function globalStats(){
+  let km=0,count=0;
+  WEEKS.forEach(w=> w.sessions.forEach(s=>{ if(done[sid(w,s)]){ km+=s.km; count++; } }));
+  const pct = Math.round((km/TOTAL_KM)*100);
+  document.getElementById("g-km").innerHTML = km+'<small>km</small>';
+  document.getElementById("g-done").innerHTML = count+'<small>/24</small>';
+  document.getElementById("g-pct").innerHTML = pct+'<small>%</small>';
+  document.getElementById("g-prog-label").textContent = km+' / '+TOTAL_KM+' km';
+  document.getElementById("g-bar").style.width = pct+'%';
+}
+
+function weekDone(w){ return w.sessions.filter(s=>done[sid(w,s)]).length; }
+function weekKmDone(w){ return w.sessions.filter(s=>done[sid(w,s)]).reduce((a,s)=>a+s.km,0); }
+
+function renderTabs(){
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  WEEKS.forEach(w=>{
+    const allDone = weekDone(w) === w.sessions.length;
+    const btn = document.createElement("button");
+    btn.className = "tab"+(w.n===activeWeek?" active":"")+(allDone?" tab-done":"");
+    btn.setAttribute("aria-label","Semana "+w.n+": "+w.title);
+    btn.innerHTML = `<span>${w.label}</span>`;
+    if(allDone && w.n!==activeWeek) btn.innerHTML += `<span style="font-size:10px">✓</span>`;
+    btn.onclick = ()=>{ activeWeek=w.n; render(); };
+    el.appendChild(btn);
+  });
+}
+
+function dotClass(t){ return t==="easy"?"dot-easy":t==="quality"?"dot-quality":"dot-long"; }
+function badgeClass(t){ return t==="pico"?"badge-pico":t==="rest"?"badge-rest":"badge-base"; }
+function badgeLabel(t){ return t==="pico"?"Pico":t==="rest"?"Descarga":"Base"; }
+
+function renderWeek(){
+  const w = WEEKS.find(x=>x.n===activeWeek);
+  const doneCount = weekDone(w);
+  const kmDone = weekKmDone(w);
+  const pct = Math.round((kmDone/w.total)*100);
+
+  const sessHtml = w.sessions.map(s=>{
+    const id=sid(w,s);
+    const isDone=!!done[id];
+    return `<div class="session${isDone?" is-done":""}" data-id="${id}" data-km="${s.km}" tabindex="0" role="checkbox" aria-checked="${isDone}" aria-label="${s.day}: ${s.name} — ${s.km} km">
+      <span class="sess-dot ${dotClass(s.type)}"></span>
+      <span class="sess-day">${s.day}</span>
+      <span class="sess-info">
+        <div class="sess-name">${s.name}</div>
+        <div class="sess-detail">${s.detail}</div>
+      </span>
+      <span class="sess-km">${s.km} km</span>
+      <span class="sess-check${isDone?" checked":""}">${isDone?"✓":""}</span>
+    </div>`;
+  }).join("");
+
+  const noteHtml = w.note
+    ? `<div class="note"><span class="note-icon">💡</span><span>${w.note}</span></div>`
+    : "";
+
+  document.getElementById("week-view").innerHTML = `
+    <div class="week-card">
+      <div class="week-header">
+        <div>
+          <div class="week-title">Semana ${w.n} — ${w.title}</div>
+          <div class="week-dates">${w.dates}</div>
+        </div>
+        <span class="badge ${badgeClass(w.type)}">${badgeLabel(w.type)}</span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-label">Volume</div>
+          <div class="metric-value">${w.total}<small> km</small></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Longo</div>
+          <div class="metric-value">${w.longKm}<small> km</small></div>
+          <div class="metric-sub">${w.longPct}% do vol.</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Feitos</div>
+          <div class="metric-value">${doneCount}<small>/${w.sessions.length}</small></div>
+        </div>
+      </div>
+      <div class="sessions">${sessHtml}</div>
+      ${noteHtml}
+      <div class="week-progress">
+        <div class="progress-head">
+          <span>Progresso da semana</span>
+          <span>${kmDone} / ${w.total} km</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    </div>`;
+
+  document.querySelectorAll(".session").forEach(el=>{
+    const toggle = ()=>{
+      const id=el.dataset.id;
+      done[id]=!done[id];
+      save();
+      showToast(done[id]?"Treino marcado ✓":"Treino desmarcado");
+      globalStats();
+      renderTabs();
+      renderWeek();
+    };
+    el.addEventListener("click", toggle);
+    el.addEventListener("keydown", e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(); } });
+  });
+}
+
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+function render(){
+  renderTabs();
+  renderWeek();
+}
+
+globalStats();
+render();
+</script>
+</body>
+</html>
